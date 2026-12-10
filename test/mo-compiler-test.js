@@ -37,4 +37,51 @@ describe('MO Compiler', () => {
       assert.strictEqual(compiled.toString('utf8'), moData.toString('utf8'));
     });
   });
+
+  describe('Sorting', () => {
+    // without a hash table, GNU gettext finds messages with a binary search
+    // (strcmp), so the original strings must be sorted by their bytes
+    const readOriginals = (buffer, encoding) => {
+      const count = buffer.readUInt32LE(8);
+      const offset = buffer.readUInt32LE(12);
+      const originals = [];
+
+      for (let i = 0; i < count; i++) {
+        const length = buffer.readUInt32LE(offset + i * 8);
+        const position = buffer.readUInt32LE(offset + i * 8 + 4);
+
+        originals.push(buffer.toString(encoding, position, position + length));
+      }
+
+      return originals;
+    };
+
+    it('should sort UTF-8 msgids by bytes', () => {
+      const compiled = mo.compile({
+        charset: 'utf-8',
+        translations: {
+          '': {
+            '\u{1F600}': { msgid: '\u{1F600}', msgstr: ['smile'] },
+            '\uFF08': { msgid: '\uFF08', msgstr: ['parenthesis'] }
+          }
+        }
+      });
+
+      assert.deepStrictEqual(readOriginals(compiled, 'utf8'), ['', '\uFF08', '\u{1F600}']);
+    });
+
+    it('should sort non UTF-8 msgids by bytes', () => {
+      const compiled = mo.compile({
+        charset: 'iso-8859-1',
+        translations: {
+          '': {
+            '\u00FC': { msgid: '\u00FC', msgstr: ['u'] },
+            '\u00E9': { msgid: '\u00E9', msgstr: ['e'] }
+          }
+        }
+      });
+
+      assert.deepStrictEqual(readOriginals(compiled, 'latin1'), ['', '\u00E9', '\u00FC']);
+    });
+  });
 });
