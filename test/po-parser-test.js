@@ -261,6 +261,21 @@ describe('PO Parser', () => {
         );
       });
 
+      it('should accept plural entries with 2 forms when Plural-Forms header is absent', () => {
+        const po = [
+          'msgid "msg_key"',
+          'msgid_plural "msg_key"',
+          'msgstr[0] "Hello World"',
+          'msgstr[1] "Hello World %count%"'
+        ].join('\n');
+
+        const parsed = gettextParser.po.parse(po, options);
+        assert.deepEqual(parsed.translations[''].msg_key.msgstr, [
+          'Hello World',
+          'Hello World %count%'
+        ]);
+      });
+
       it('should accept entries named like a member of Object.prototype', () => {
         for (const msgid of ['constructor', 'toString', '__proto__']) {
           const po = `msgid ""\nmsgstr ""\n\nmsgid "${msgid}"\nmsgstr "x"\n`;
