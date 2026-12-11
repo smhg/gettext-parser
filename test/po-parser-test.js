@@ -322,4 +322,24 @@ describe('PO Parser', () => {
       assert.strictEqual(({}).polluted, undefined, 'Object.prototype should not be polluted');
     });
   });
+
+  describe('comment key order', () => {
+    it('should preserve encounter order of comment types', () => {
+      const po = [
+        '#. extracted first',
+        '#: ref:1',
+        '# translator last',
+        'msgid "hello"',
+        'msgstr "hallo"',
+        ''
+      ].join('\n');
+
+      const parsed = gettextParser.po.parse(po);
+
+      assert.deepStrictEqual(
+        Object.keys(parsed.translations[''].hello.comments),
+        ['extracted', 'reference', 'translator']
+      );
+    });
+  });
 });

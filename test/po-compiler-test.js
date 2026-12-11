@@ -218,4 +218,28 @@ describe('PO Compiler', () => {
       assert.strictEqual(compiled, poData);
     });
   });
+
+  describe('Preserve comment order', () => {
+    it('should preserve comment order when preserveCommentOrder is true', () => {
+      const input = [
+        'msgid ""',
+        'msgstr "Content-Type: text/plain; charset=utf-8\\n"',
+        '',
+        '#. extracted comment',
+        '#: src/app.js:12',
+        '# translator comment',
+        '#, fuzzy',
+        'msgid "hello"',
+        'msgstr "hallo"',
+        ''
+      ].join('\n');
+
+      const parsed = po.parse(input);
+      const compiledDefault = po.compile(parsed, { eol: '\n' }).toString('utf8');
+      const compiledPreserved = po.compile(parsed, { eol: '\n', preserveCommentOrder: true }).toString('utf8');
+
+      assert.ok(compiledDefault.indexOf('# translator comment') < compiledDefault.indexOf('#: src/app.js:12'));
+      assert.strictEqual(compiledPreserved, input);
+    });
+  });
 });
