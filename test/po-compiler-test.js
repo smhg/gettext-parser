@@ -205,6 +205,48 @@ describe('PO Compiler', () => {
     });
   });
 
+  describe('Comments', () => {
+    const comments = {
+      previous: 'msgid "Good by"',
+      flag: 'fuzzy',
+      reference: 'src/app.js:12',
+      extracted: 'extracted comment',
+      translator: 'translator comment'
+    };
+
+    const entries = { '': { Goodbye: { msgid: 'Goodbye', msgstr: ['Tot ziens'], comments } } };
+
+    const compile = sections => po.compile({
+      charset: 'utf-8',
+      headers: { 'content-type': 'text/plain; charset=utf-8' },
+      ...sections
+    }).toString('utf8').split('\n');
+
+    it('should write translator, extracted, reference, flag and previous comments in that order', () => {
+      const lines = compile({ translations: entries });
+
+      assert.deepStrictEqual(lines.filter(line => line.startsWith('#')), [
+        '# translator comment',
+        '#. extracted comment',
+        '#: src/app.js:12',
+        '#, fuzzy',
+        '#| msgid "Good by"'
+      ]);
+    });
+
+    it('should write the comments of obsolete entries in the same order', () => {
+      const lines = compile({ translations: {}, obsolete: entries });
+
+      assert.deepStrictEqual(lines.filter(line => line.startsWith('#') && !line.startsWith('#~ ')), [
+        '# translator comment',
+        '#. extracted comment',
+        '#: src/app.js:12',
+        '#, fuzzy',
+        '#~| msgid "Good by"'
+      ]);
+    });
+  });
+
   describe('Skip escaping characters', () => {
     it('should compile without escaping characters', async () => {
       const [json, poData] = await Promise.all([

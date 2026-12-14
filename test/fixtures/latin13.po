@@ -36,10 +36,10 @@ msgstr "t3-þð"
 
 # Normal comment line 1
 # Normal comment line 2
-#: /absolute/path:13
-#: /absolute/path:14
 #. Editors note line 1
 #. Editors note line 2
+#: /absolute/path:13
+#: /absolute/path:14
 #, line 1
 #, line 2
 #| msgid "previous-line1"

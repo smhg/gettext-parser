@@ -179,7 +179,7 @@ Context objects include all the translations, where `msgid` value is the key. Th
   * **msgid** string to be translated
   * **msgid_plural** the plural form of the original string (might not be present)
   * **msgstr** an array of translations
-  * **comments** an object with the following properties: `translator`, `reference`, `extracted`, `flag`, `previous`.
+  * **comments** an object with the following properties: `translator`, `extracted`, `reference`, `flag`, `previous`.
 
 Example
 
