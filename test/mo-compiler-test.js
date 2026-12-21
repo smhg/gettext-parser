@@ -84,4 +84,20 @@ describe('MO Compiler', () => {
       assert.deepStrictEqual(readOriginals(compiled, 'latin1'), ['', '\u00E9', '\u00FC']);
     });
   });
+
+  describe('Untranslated entries', () => {
+    it('should skip plural entries with an empty first msgstr, like msgfmt', () => {
+      const compiled = mo.compile({
+        charset: 'utf-8',
+        translations: {
+          '': {
+            file: { msgid: 'file', msgid_plural: 'files', msgstr: ['', 'Dateien'] },
+            dog: { msgid: 'dog', msgid_plural: 'dogs', msgstr: ['Hund', ''] }
+          }
+        }
+      });
+
+      assert.deepStrictEqual(Object.keys(mo.parse(compiled).translations['']), ['', 'dog']);
+    });
+  });
 });
