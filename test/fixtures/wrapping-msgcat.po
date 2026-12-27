@@ -115,6 +115,43 @@ msgstr ""
 "You were mentioned in a post by <a "
 "href=\"\">[social_mentions:mentioned_user]</a> in the community."
 
+# Format directives stay on one line
+#, python-format
+msgid ""
+"The parameter '%(param)s' is not applicable for the version control system "
+"'%(vcs)s'."
+msgstr ""
+"De parameter '%(param)s' is niet van toepassing op het versiebeheersysteem "
+"'%(vcs)s'."
+
+#, fuzzy, python-format
+msgid "One file was uploaded by %(first name)s."
+msgid_plural "%(count)d files were uploaded by %(first name)s."
+msgstr[0] ""
+"Er is een bestand geüpload naar de gedeelde map van het project door "
+"%(first name)s."
+msgstr[1] ""
+"Er zijn 🙂 bestanden geüpload naar de gedeelde map van \"%(project)s\" door "
+"%(first name)s."
+
+#, c-format
+msgid ""
+"Sharing audio requires a free %s account linked to the application. %%Press "
+"the button."
+msgstr ""
+"Om audio te delen is een gratis %s-account nodig, gekoppeld aan de app. "
+"%%Druk op de knop."
+
+#, no-c-format
+msgid "not-a-format"
+msgstr ""
+"Om audio te delen is een gratis %s-account nodig, gekoppeld aan de app. %"
+"%Druk op de knop."
+
+#, no-wrap
+msgid "    generate-cache [-h, --help; --version] [--verbose] [-m, --max-mip <0-7>] [--core <options>]\n"
+msgstr "    generate-cache [-h, --help; --version] [--verbose] [-m, --max-mip <0-7>] [--core <opties>]\n"
+
 msgctxt ""
 "a fairly long context string that explains where this message is used in the "
 "application"
@@ -127,3 +164,9 @@ msgstr ""
 #~ msgstr ""
 #~ "An obsolete translation, which keeps the #~ prefix on every line and is "
 #~ "long enough to be wrapped."
+
+#, python-format
+#~ msgid "obsolete format"
+#~ msgstr ""
+#~ "An obsolete translation with a placeholder at the end of the first line: "
+#~ "%(name)s stays whole."
