@@ -133,6 +133,33 @@ X-Poedit-SourceCharset: UTF-8`;
       }
     });
 
+    it('should never split a format directive', () => {
+      const directives = {
+        'python-format': ['%(name)s', '%(user name)s', '%(size)5.1f', '% d', '%%'],
+        'c-format': ['%s', '% d', '%+.1f', '%-5d', '%2$s', '%<PRIu64>', '%%']
+      };
+
+      for (const [flag, list] of Object.entries(directives)) {
+        const line = list.map(directive => `Some text (${directive}) and ${directive}`).join(' ');
+
+        for (let width = 5; width <= 80; width++) {
+          const folded = foldLine(line, width, { flags: ['fuzzy', flag] });
+
+          assert.strictEqual(line, folded.join(''));
+          for (const directive of list) {
+            assert.strictEqual(folded.join('\n').split(directive).length, 3, `width ${width}: "${directive}" is split`);
+          }
+        }
+      }
+    });
+
+    it('should only fold at newlines with the no-wrap flag', () => {
+      const line = `${'one two three '.repeat(10)}\\n${'four five six '.repeat(10)}`;
+
+      assert.deepStrictEqual(foldLine(line, 79, { flags: ['no-wrap'] }), foldLine(line, 0));
+      assert.ok(foldLine(line, 79).length > foldLine(line, 0).length);
+    });
+
     it('should count the key name towards the width', () => {
       // `msgid "…"` is 75 columns, `msgid_plural "…"` would be 82
       const line = `${'a'.repeat(33)} ${'b'.repeat(33)}`;
