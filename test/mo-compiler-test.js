@@ -84,4 +84,28 @@ describe('MO Compiler', () => {
       assert.deepStrictEqual(readOriginals(compiled, 'latin1'), ['', '\u00E9', '\u00FC']);
     });
   });
+
+  describe('Untranslated entries', () => {
+    it('should skip plural entries with an empty first msgstr', async () => {
+      const [json, moData] = await Promise.all([
+        readFile(path.join(__dirname, 'fixtures/plural-first-empty-po.json'), 'utf8'),
+        readFile(path.join(__dirname, 'fixtures/plural-first-empty.mo'))
+      ]);
+
+      const compiled = mo.compile(JSON.parse(json));
+
+      assert.deepStrictEqual(compiled, moData);
+    });
+
+    it('should keep plural entries with an empty msgstr at another index', async () => {
+      const [json, moData] = await Promise.all([
+        readFile(path.join(__dirname, 'fixtures/plural-last-empty-po.json'), 'utf8'),
+        readFile(path.join(__dirname, 'fixtures/plural-last-empty.mo'))
+      ]);
+
+      const compiled = mo.compile(JSON.parse(json));
+
+      assert.deepStrictEqual(compiled, moData);
+    });
+  });
 });
