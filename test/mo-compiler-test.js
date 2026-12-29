@@ -86,18 +86,26 @@ describe('MO Compiler', () => {
   });
 
   describe('Untranslated entries', () => {
-    it('should skip plural entries with an empty first msgstr, like msgfmt', () => {
-      const compiled = mo.compile({
-        charset: 'utf-8',
-        translations: {
-          '': {
-            file: { msgid: 'file', msgid_plural: 'files', msgstr: ['', 'Dateien'] },
-            dog: { msgid: 'dog', msgid_plural: 'dogs', msgstr: ['Hund', ''] }
-          }
-        }
-      });
+    it('should skip plural entries with an empty first msgstr', async () => {
+      const [json, moData] = await Promise.all([
+        readFile(path.join(__dirname, 'fixtures/plural-first-empty-po.json'), 'utf8'),
+        readFile(path.join(__dirname, 'fixtures/plural-first-empty.mo'))
+      ]);
 
-      assert.deepStrictEqual(Object.keys(mo.parse(compiled).translations['']), ['', 'dog']);
+      const compiled = mo.compile(JSON.parse(json));
+
+      assert.deepStrictEqual(compiled, moData);
+    });
+
+    it('should keep plural entries with an empty msgstr at another index', async () => {
+      const [json, moData] = await Promise.all([
+        readFile(path.join(__dirname, 'fixtures/plural-last-empty-po.json'), 'utf8'),
+        readFile(path.join(__dirname, 'fixtures/plural-last-empty.mo'))
+      ]);
+
+      const compiled = mo.compile(JSON.parse(json));
+
+      assert.deepStrictEqual(compiled, moData);
     });
   });
 });

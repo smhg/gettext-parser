@@ -1,0 +1,36 @@
+{
+  "charset": "utf-8",
+  "headers": {
+    "MIME-Version": "1.0",
+    "Content-Type": "text/plain; charset=utf-8",
+    "Content-Transfer-Encoding": "8bit",
+    "Language": "de",
+    "Plural-Forms": "nplurals=2; plural=(n != 1);"
+  },
+  "translations": {
+    "": {
+      "": {
+        "msgid": "",
+        "msgstr": [
+          "MIME-Version: 1.0\nContent-Type: text/plain; charset=utf-8\nContent-Transfer-Encoding: 8bit\nLanguage: de\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
+        ]
+      },
+      "dog": {
+        "msgid": "dog",
+        "msgid_plural": "dogs",
+        "msgstr": [
+          "Hund",
+          "Hunde"
+        ]
+      },
+      "file": {
+        "msgid": "file",
+        "msgid_plural": "files",
+        "msgstr": [
+          "Datei",
+          ""
+        ]
+      }
+    }
+  }
+}
