@@ -36,6 +36,26 @@ describe('PO Parser', () => {
     });
   });
 
+  describe('folded headers', () => {
+    const table = {
+      charset: 'utf-8',
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+      translations: { '': { Hello: { msgid: 'Hello', msgstr: ['Bun\u0103 ziua'] } } }
+    };
+
+    it('should detect charset when the Content-Type header is folded', () => {
+      for (const eol of ['\n', '\r\n']) {
+        for (let foldLength = 1; foldLength <= 79; foldLength++) {
+          const po = gettextParser.po.compile(structuredClone(table), { foldLength, eol });
+          const parsed = gettextParser.po.parse(po);
+
+          assert.strictEqual(parsed.charset, 'utf-8', `foldLength ${foldLength}`);
+          assert.strictEqual(parsed.translations[''].Hello.msgstr[0], 'Bun\u0103 ziua', `foldLength ${foldLength}`);
+        }
+      }
+    });
+  });
+
   describe('UTF-8', () => {
     it('should parse', async () => {
       const [po, json] = await Promise.all([
