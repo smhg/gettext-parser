@@ -2,7 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert';
 import { promisify } from 'node:util';
 import path from 'node:path';
-import { mo } from '../index.js';
+import { mo, po } from '../index.js';
 import { readFile as fsReadFile } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -82,6 +82,28 @@ describe('MO Compiler', () => {
       });
 
       assert.deepStrictEqual(readOriginals(compiled, 'latin1'), ['', '\u00E9', '\u00FC']);
+    });
+  });
+
+  describe('Input', () => {
+    it('should not change the translation object', () => {
+      const data = po.parse(`
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=utf-8\\n"
+"POT-Creation-Date: 2026-01-01 00:00+0000\\n"
+
+msgid "translated"
+msgstr "value"
+
+msgid "untranslated"
+msgstr ""
+`);
+      const original = structuredClone(data);
+
+      mo.compile(data);
+
+      assert.deepStrictEqual(data, original);
     });
   });
 });
