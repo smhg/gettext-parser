@@ -22,6 +22,7 @@ Where
   * **input** is a *po* file as a Buffer or an unicode string. Charset is converted to unicode from other encodings only if the input is a Buffer, otherwise the charset information is discarded
   * **options** is an optional object with the following optional properties:
     * **defaultCharset** is the charset to use if charset is not defined or is the default `"CHARSET"` (applies only if *input* is a Buffer)
+    * **skipComments** (default `false`) omits the `comments` property from all entries, including the header and obsolete messages. This drops translator and extracted comments, source references, flags and previous strings. Leave it off if you need to preserve them when compiling back to PO.
     * **validation** is a flag to turn on PO source file validation. The validation makes sure that:
 
       * there is exactly zero or one `msgid_plural` definition per translation entry; a `Multiple msgid_plural error` error gets thrown otherwise.

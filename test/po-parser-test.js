@@ -87,6 +87,50 @@ describe('PO Parser', () => {
     });
   });
 
+  describe('skipComments', () => {
+    const po = [
+      '# Catalog',
+      'msgid ""',
+      'msgstr "Plural-Forms: nplurals=2; plural=(n!=1);\\n"',
+      '',
+      '# Note',
+      '#. Extracted',
+      '#: example.js:42',
+      '#, fuzzy',
+      '#| msgid "Old"',
+      'msgctxt "menu"',
+      'msgid "Item"',
+      'msgid_plural "Items"',
+      'msgstr[0] "#1"',
+      'msgstr[1] "#2"',
+      '',
+      '#~ msgid "Removed"',
+      '#~ msgstr "Gone"',
+      ''
+    ].join('\n');
+
+    it('omits only comments, including header and obsolete comments', () => {
+      const expected = gettextParser.po.parse(po);
+      assert.deepStrictEqual(gettextParser.po.parse(po, { skipComments: false }), expected);
+      assert.strictEqual(expected.translations.menu.Item.comments.reference, 'example.js:42');
+
+      delete expected.translations[''][''].comments;
+      delete expected.translations.menu.Item.comments;
+      delete expected.obsolete[''].Removed.comments;
+      assert.deepStrictEqual(gettextParser.po.parse(po, { skipComments: true, validation: true }), expected);
+    });
+
+    it('skips comments in the stream while keeping literal # characters', async () => {
+      const stream = gettextParser.po.createParseStream({ skipComments: true }, { initialTreshold: 1 });
+      stream.write(po.slice(0, 8));
+      stream.end(po.slice(8));
+      const [parsed] = await stream.toArray();
+
+      assert.strictEqual(Object.hasOwn(parsed.translations.menu.Item, 'comments'), false);
+      assert.deepStrictEqual(parsed.translations.menu.Item.msgstr, ['#1', '#2']);
+    });
+  });
+
   describe('Latin-13', () => {
     it('should parse', async () => {
       const [po, json] = await Promise.all([
